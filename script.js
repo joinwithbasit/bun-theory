@@ -354,7 +354,7 @@ $('.bx-categories').innerHTML=categories.map((c,i)=>`
 
     <img src="${img(c.img)}" alt="">
 
-    <strong>${c.name} ↗</strong>
+    <strong>${c.name} <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M5 19 19 5 M5 5h14v14"/></svg></strong>
 
   </button>
 
@@ -474,7 +474,7 @@ $('.bx-deals').innerHTML=['combo','snack'].map(id=>{
       <p>${p.desc}</p>
 
       <button data-product="${p.id}">
-        Grab the deal · ${money(p.price)} ↗
+        Grab the deal · ${money(p.price)} <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M5 19 19 5 M5 5h14v14"/></svg>
       </button>
 
     </article>
@@ -742,7 +742,7 @@ $('.bx-productform').addEventListener('submit',e=>{
 
   flyFood(img(p.img),start);
 
-  notify(p.name+' added to your tray ✓');
+  notify(p.name+' added to your tray');
 
 });
 
@@ -1115,7 +1115,7 @@ $$('dialog').forEach(d=>{
  const indices=[0,0,0,0];let flavor=getProduct('shake').options[0];
  const current=i=>getProduct(slots[i][1][indices[i]]);
  const plate=f('.fc-plate');
- f('.fc-selectors').innerHTML=slots.map(([label],i)=>`<article class="fc-selector" data-fc-slot="${i}"><small>${label}</small><img alt=""><div class="fc-info"><h3></h3><span class="fc-price"></span><div class="fc-options"></div><div class="fc-arrows"><button type="button" data-fc-step="-1" aria-label="Previous ${label}">←</button><span></span><button type="button" data-fc-step="1" aria-label="Next ${label}">→</button></div></div></article>`).join('');
+ f('.fc-selectors').innerHTML=slots.map(([label],i)=>`<article class="fc-selector" data-fc-slot="${i}"><small>${label}</small><img alt=""><div class="fc-info"><h3></h3><span class="fc-price"></span><div class="fc-options"></div><div class="fc-arrows"><button type="button" data-fc-step="-1" aria-label="Previous ${label}"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M20 12H4 M11 5l-7 7 7 7"/></svg></button><span></span><button type="button" data-fc-step="1" aria-label="Next ${label}"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M4 12h16 M13 5l7 7-7 7"/></svg></button></div></div></article>`).join('');
  plate.innerHTML=slots.map((_,i)=>`<div class="fc-food" data-food="${i}"><img alt=""></div>`).join('');
  function animate(image){if(!reduced&&image.animate){image.getAnimations().forEach(a=>a.cancel());image.animate([{opacity:0,transform:'translateY(18px) scale(.85) rotate(-4deg)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});}}
  function receipt(){const items=slots.map((_,i)=>current(i)).filter(Boolean);f('.fc-receipt').innerHTML=items.map(p=>`<div class="fc-row"><span>${p.name}${p.id==='shake'?' — '+flavor:''}</span><strong>${money(p.price)}</strong></div>`).join('');f('.fc-total').textContent=money(items.reduce((sum,p)=>sum+p.price,0));f('.fc-count').textContent=String(items.length).padStart(2,'0')+' ITEMS';plate.classList.toggle('has-extra',!!current(3));plate.classList.toggle('only-main',!current(1)&&!current(2)&&!current(3));}
@@ -1123,7 +1123,7 @@ $$('dialog').forEach(d=>{
  section.addEventListener('click',e=>{const b=e.target.closest('[data-fc-step]');if(!b)return;const i=Number(b.closest('[data-fc-slot]').dataset.fcSlot),n=slots[i][1].length;indices[i]=(indices[i]+Number(b.dataset.fcStep)+n)%n;update(i);});
  section.addEventListener('change',e=>{if(e.target.matches('.fc-flavor')){flavor=e.target.value;receipt();}});
  const stage=f('.fc-stage');if(!reduced&&matchMedia('(pointer:fine)').matches){stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;plate.style.transform=`perspective(1000px) rotateY(${x*9}deg) rotateX(${-y*9}deg)`;});stage.addEventListener('pointerleave',()=>plate.style.transform='');}
- f('.fc-add').addEventListener('click',()=>{const button=f('.fc-add');if(button.disabled)return;const items=slots.map((_,i)=>current(i)).filter(Boolean),counts=new Map();items.forEach(p=>{const v=p.id==='shake'?flavor:'',k=p.id+'|'+v;counts.set(k,(counts.get(k)||0)+1);});for(const [k,n] of counts){const [id,v]=k.split('|');if((cart.find(x=>x.id===id&&x.flavor===v)?.qty||0)+n>99){notify('Your tray has reached its quantity limit.');return;}}button.disabled=true;items.forEach(p=>add(p.id,p.id==='shake'?flavor:'',1));notify('Your complete feast is in the tray ✓');button.classList.add('success');button.textContent='Complete feast added ✓';section.querySelectorAll('.fc-food:not([hidden]) img').forEach((image,i)=>{const rect=image.getBoundingClientRect();setTimeout(()=>flyFood(image.src,rect),i*110);});setTimeout(()=>{button.disabled=false;button.classList.remove('success');button.textContent='Add feast to tray ↗';},2200);});
+ f('.fc-add').addEventListener('click',()=>{const button=f('.fc-add');if(button.disabled)return;const items=slots.map((_,i)=>current(i)).filter(Boolean),counts=new Map();items.forEach(p=>{const v=p.id==='shake'?flavor:'',k=p.id+'|'+v;counts.set(k,(counts.get(k)||0)+1);});for(const [k,n] of counts){const [id,v]=k.split('|');if((cart.find(x=>x.id===id&&x.flavor===v)?.qty||0)+n>99){notify('Your tray has reached its quantity limit.');return;}}button.disabled=true;items.forEach(p=>add(p.id,p.id==='shake'?flavor:'',1));notify('Your complete feast is in the tray');button.classList.add('success');button.innerHTML='Complete feast added <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M5 12l4 4L19 6"/></svg>';section.querySelectorAll('.fc-food:not([hidden]) img').forEach((image,i)=>{const rect=image.getBoundingClientRect();setTimeout(()=>flyFood(image.src,rect),i*110);});setTimeout(()=>{button.disabled=false;button.classList.remove('success');button.innerHTML='Add feast to tray <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0"><path d="M5 19 19 5 M5 5h14v14"/></svg>';},2200);});
  slots.forEach((_,i)=>update(i,false));
 })();
 
